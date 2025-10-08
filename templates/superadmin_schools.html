@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Schools{% endblock %}
+{% block content %}
+<div class="p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-bold">Schools</h1>
+        <a href="{{ url_for('superadmin.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200 transition" title="Back to Dashboard">← <span>Back</span></a>
+    </div>
+
+    <div class="overflow-x-auto bg-white rounded-2xl shadow">
+        <table class="min-w-full text-left">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-gray-600 text-sm font-semibold">ID</th>
+                    <th class="px-4 py-3 text-gray-600 text-sm font-semibold">Name</th>
+                    <th class="px-4 py-3 text-gray-600 text-sm font-semibold">Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in schools %}
+                <tr class="border-t hover:bg-gray-50">
+                    <td class="px-4 py-3">{{ s.id }}</td>
+                    <td class="px-4 py-3 font-medium text-gray-800">{{ s.name }}</td>
+                    <td class="px-4 py-3">{{ s.address or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr class="border-t">
+                    <td class="px-4 py-6 text-gray-500" colspan="3">No schools found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

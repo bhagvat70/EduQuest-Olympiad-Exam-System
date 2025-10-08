@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Available Exams{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+	<h1 class="text-2xl font-bold mb-6">Available Exams</h1>
+	<table class="w-full bg-white rounded shadow text-sm">
+		<tr class="text-left border-b"><th class="py-2">Title</th><th>Subject</th><th>Date</th><th>Duration</th><th>Actions</th></tr>
+		{% for e in exams %}
+		<tr class="border-b">
+			<td class="py-2">{{ e.title }}</td>
+			<td>{{ e.subject or '' }}</td>
+			<td>{{ e.date or '' }}</td>
+			<td>{{ e.duration_minutes }} mins</td>
+			<td>
+				<a class="px-3 py-1 bg-indigo-600 text-white rounded" href="{{ url_for('student.start_exam', exam_id=e.id) }}">Start</a>
+			</td>
+		</tr>
+		{% else %}
+		<tr><td colspan="5" class="py-4 text-gray-500">No active exams right now.</td></tr>
+		{% endfor %}
+	</table>
+</div>
+{% endblock %}

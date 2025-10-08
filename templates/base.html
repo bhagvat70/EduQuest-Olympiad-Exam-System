@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduQuest Olympiad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans scroll-smooth">
+
+    <!-- Navbar -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center py-4 px-6">
+            <a href="{{ url_for('home') }}" class="text-2xl font-bold text-blue-600">EduQuest Olympiad</a>
+            <nav class="hidden md:flex items-center gap-6 flex-nowrap">
+                <a href="#features" class="text-gray-700 hover:text-blue-600 transition whitespace-nowrap">About</a>
+                <a href="#why" class="text-gray-700 hover:text-blue-600 transition whitespace-nowrap">Why Choose Us</a>
+                <a href="{{ url_for('payment.resources') }}" class="text-gray-700 hover:text-blue-600 transition whitespace-nowrap">Resources</a>
+                <a href="#register" class="text-gray-700 hover:text-blue-600 transition whitespace-nowrap">Register</a>
+                <a href="#contact" class="text-gray-700 hover:text-blue-600 transition whitespace-nowrap">Contact</a>
+            </nav>
+            <div class="space-x-2 flex items-center ml-4">
+                {% if current_user.is_authenticated %}
+                    {% set role = session.get('role') %}
+                    {% if role == 'admin' %}
+                        <a href="{{ url_for('superadmin.dashboard') }}" class="px-5 py-2.5 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition text-sm md:text-base">Dashboard</a>
+                        <a href="{{ url_for('admin.manage_resources') }}" class="px-4 py-2 bg-gray-100 text-gray-800 rounded hover:bg-gray-200 transition">Manage Resources</a>
+                    {% elif role == 'school' %}
+                        <a href="{{ url_for('school.dashboard') }}" class="px-5 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition text-sm md:text-base">Dashboard</a>
+                    {% elif role == 'student' %}
+                        <a href="{{ url_for('student.dashboard') }}" class="px-5 py-2.5 bg-green-600 text-white rounded hover:bg-green-700 transition text-sm md:text-base">Dashboard</a>
+                        <a href="{{ url_for('student.register') }}" class="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition">Active Exams</a>
+                    {% endif %}
+                    <a href="{{ url_for('notifications.list_notifications') }}" class="px-4 py-2 bg-gray-100 text-gray-800 rounded hover:bg-gray-200 transition">Notifications</a>
+                    <span class="hidden sm:inline px-3 py-1 bg-gray-200 rounded text-sm">{{ current_user.username }}{% if role %} • {{ role|title }}{% endif %}</span>
+                    <a href="{{ url_for('auth.logout') }}" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('student.register') }}" class="px-5 py-2.5 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition text-sm md:text-base whitespace-nowrap">Active Exams</a>
+                    <a href="{{ url_for('auth.login') }}" class="px-5 py-2.5 bg-purple-600 text-white rounded hover:bg-purple-700 transition text-sm md:text-base whitespace-nowrap">Login</a>
+                    <div class="relative inline-block text-left" x-data="{open:false}">
+                        <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')" class="px-5 py-2.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition text-sm md:text-base whitespace-nowrap">Register ▾</button>
+                        <div class="absolute right-0 mt-2 w-56 origin-top-right rounded-md shadow-lg bg-white ring-1 ring-black/5 hidden z-50">
+                            <div class="py-1">
+                                <a href="{{ url_for('auth.register_general_admin') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Register as General Admin</a>
+                                <a href="{{ url_for('auth.register_school') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Register as School</a>
+                                <a href="{{ url_for('auth.register_student') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Register as Student</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Messages as Modal Popup -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div id="flashModalOverlay" class="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
+          <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-11/12 p-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-semibold text-gray-800">Notification</h3>
+              <button type="button" aria-label="Close" class="text-gray-500 hover:text-gray-700" onclick="document.getElementById('flashModalOverlay').style.display='none'">✕</button>
+            </div>
+            <div class="space-y-2">
+              {% for category, message in messages %}
+                <div class="px-4 py-3 rounded border
+                    {% if category=='success' %} bg-green-50 border-green-200 text-green-800
+                    {% elif category=='error' %} bg-red-50 border-red-200 text-red-800
+                    {% elif category=='warning' %} bg-yellow-50 border-yellow-200 text-yellow-800
+                    {% else %} bg-blue-50 border-blue-200 text-blue-800 {% endif %}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+            <div class="mt-5 text-right">
+              <button type="button" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" onclick="document.getElementById('flashModalOverlay').style.display='none'">OK</button>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}
+    <!-- Hero Section (Revamped) -->
+    <section class="relative bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 text-white">
+        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,.25), transparent 25%), radial-gradient(circle at 80% 30%, rgba(255,255,255,.25), transparent 25%), radial-gradient(circle at 40% 80%, rgba(255,255,255,.25), transparent 25%);"></div>
+        <div class="container mx-auto px-6 py-20 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div>
+                    <h1 class="text-4xl md:text-5xl font-extrabold leading-tight">Unlock Your Potential.<br><span class="text-yellow-300">Smart Olympiads for Smart Minds</span></h1>
+                    <p class="mt-4 text-lg md:text-xl text-white/90">Experience the future of competitive exams with instant results, detailed analytics, and digital certificates. Join thousands of students excelling in Science, Math, and more!</p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="{{ url_for('student.register') }}" class="px-6 py-3 bg-yellow-400 text-gray-900 rounded-full font-semibold shadow hover:bg-yellow-300 transition">View Active Exams</a>
+                        <a href="#subjects" class="px-6 py-3 bg-white/10 text-white rounded-full font-semibold backdrop-blur hover:bg-white/20 transition">Explore Subjects</a>
+                    </div>
+                </div>
+                <div class="relative">
+                    <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1600&auto=format&fit=crop" alt="AI Learning" class="w-full rounded-2xl shadow-2xl">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us (moved above subjects) -->
+    <section id="why" class="bg-white py-16">
+        <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="order-2 md:order-1">
+                <h2 class="text-3xl md:text-4xl font-bold text-blue-700 mb-4">Why Choose Us</h2>
+                <p class="text-gray-600 mb-6">We are dedicated to delivering high-quality Olympiad experiences for students and schools across India. Our exams and resources are designed to inspire, challenge, and reward learners.</p>
+                <ul class="space-y-3">
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-600 mt-1">✔</span>
+                        <div>
+                            <div class="font-semibold text-gray-800">Curriculum-aligned content</div>
+                            <div class="text-gray-600 text-sm">Syllabus-mapped questions crafted by experienced educators.</div>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-600 mt-1">✔</span>
+                        <div>
+                            <div class="font-semibold text-gray-800">Secure online exams</div>
+                            <div class="text-gray-600 text-sm">Timed tests with randomized questions and fair evaluation.</div>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-600 mt-1">✔</span>
+                        <div>
+                            <div class="font-semibold text-gray-800">Instant results & analytics</div>
+                            <div class="text-gray-600 text-sm">Detailed performance reports to identify strengths and gaps.</div>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-600 mt-1">✔</span>
+                        <div>
+                            <div class="font-semibold text-gray-800">Certificates and rankings</div>
+                            <div class="text-gray-600 text-sm">National rankings, printable certificates, and recognition.</div>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-green-600 mt-1">✔</span>
+                        <div>
+                            <div class="font-semibold text-gray-800">Affordable study resources</div>
+                            <div class="text-gray-600 text-sm">Workbooks, previous papers, e-books, and mock tests.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="order-1 md:order-2">
+                <img src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=1600&q=80&auto=format&fit=crop" alt="Why Choose Us" class="w-full rounded-2xl shadow-2xl">
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats & Features -->
+    <section id="features" class="container mx-auto px-6 py-16">
+        <!-- Sleek stats row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="rounded-2xl bg-white shadow-sm border border-gray-100 p-6 text-center">
+                <div class="flex justify-center mb-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M12 2a7 7 0 0 1 7 7v1h1a2 2 0 0 1 2 2v6h-4v4H6v-4H2v-6a2 2 0 0 1 2-2h1V9a7 7 0 0 1 7-7zm-5 8v1h10v-1a5 5 0 1 0-10 0z"/></svg>
+                    </span>
+                </div>
+                <div class="text-3xl font-extrabold text-indigo-600" id="statSchools" data-target="42000">0</div>
+                <div class="text-gray-600">Schools</div>
+            </div>
+            <div class="rounded-2xl bg-white shadow-sm border border-gray-100 p-6 text-center">
+                <div class="flex justify-center mb-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-green-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm-7 9a7 7 0 0 1 14 0v1H5v-1z"/></svg>
+                    </span>
+                </div>
+                <div class="text-3xl font-extrabold text-green-600" id="statStudents" data-target="10000000">0</div>
+                <div class="text-gray-600">Students</div>
+            </div>
+            <div class="rounded-2xl bg-white shadow-sm border border-gray-100 p-6 text-center">
+                <div class="flex justify-center mb-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-yellow-50 text-yellow-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M12 2l2.39 4.84L20 7.27l-3.6 3.51L17.5 18 12 15.27 6.5 18l1.1-7.22L4 7.27l5.61-.43L12 2z"/></svg>
+                    </span>
+                </div>
+                <div class="text-3xl font-extrabold text-yellow-600" id="statAwards" data-target="20000">0</div>
+                <div class="text-gray-600">Scholarships</div>
+            </div>
+        </div>
+
+        <!-- Feature cards with icons on top -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl shadow border hover:shadow-lg transition">
+                <div class="mb-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+                    </span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Multiple Subjects</h3>
+                <p class="text-gray-600">Maths, Science, English, GK, Computer, Drawing, Essay, Social.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow border hover:shadow-lg transition">
+                <div class="mb-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-purple-50 text-purple-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M4 5h16v4H4V5zm0 6h10v8H4v-8zm12 0h4v8h-4v-8z"/></svg>
+                    </span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Online Exams</h3>
+                <p class="text-gray-600">Take secure, timed tests with instant scoring and analytics.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow border hover:shadow-lg transition">
+                <div class="mb-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M12 17l-5 3 1.9-5.9L4 9.5l6-.4L12 3l2 6.1 6 .4-4.9 4.6L17 20z"/></svg>
+                    </span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Certificates & Rewards</h3>
+                <p class="text-gray-600">Get printable certificates and unlock scholarships.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Subjects Grid -->
+    <section id="subjects" class="bg-gray-100 py-16">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-blue-700 mb-10">Olympiad Subjects</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {% for sub in ['Science','Maths','English','GK','Computer','Drawing','Essay','Social'] %}
+                <div class="bg-white rounded-xl shadow p-6 text-center hover:-translate-y-1 hover:shadow-lg transition">
+                    <div class="text-lg font-semibold text-gray-800">{{ sub }}</div>
+                    <div class="text-gray-500 text-sm mt-1">Classes 1 - 10</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Cards -->
+    <section class="container mx-auto px-6 py-16">
+        <h2 class="text-3xl md:text-4xl font-bold text-center text-blue-700 mb-10">Our Services</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl shadow p-6 hover:-translate-y-1 hover:shadow-lg transition">
+                <h3 class="text-xl font-semibold mb-2">Annual Olympiad Exams</h3>
+                <p class="text-gray-600">Subject-wise national-level exams with ranking, feedback, and certificates.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-6 hover:-translate-y-1 hover:shadow-lg transition">
+                <h3 class="text-xl font-semibold mb-2">Monthly Practice Series</h3>
+                <p class="text-gray-600">Unlimited topic-wise practice tests and monthly assessments.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow p-6 hover:-translate-y-1 hover:shadow-lg transition">
+                <h3 class="text-xl font-semibold mb-2">Study Materials</h3>
+                <p class="text-gray-600">Workbooks, previous year papers, and e-books to prepare better.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="bg-white py-16">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-center text-blue-700 mb-10">What Experts Say</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-2xl border p-6 shadow-sm">
+                    <p class="text-gray-700 mb-4">“These Olympiad exams greatly boost students' critical thinking and problem-solving.”</p>
+                    <div class="text-sm text-gray-500">Education Leader</div>
+                </div>
+                <div class="rounded-2xl border p-6 shadow-sm">
+                    <p class="text-gray-700 mb-4">“Well-structured exams and quality materials make learning rewarding.”</p>
+                    <div class="text-sm text-gray-500">Academic Advisor</div>
+                </div>
+                <div class="rounded-2xl border p-6 shadow-sm">
+                    <p class="text-gray-700 mb-4">“A great platform that motivates students to strive for excellence.”</p>
+                    <div class="text-sm text-gray-500">Olympian</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration CTA -->
+    <section id="register" class="bg-gradient-to-r from-indigo-600 to-blue-500 py-16 text-white">
+        <div class="container mx-auto text-center px-6">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">Register Now</h2>
+            <p class="mb-6 text-lg md:text-xl">Join thousands of schools and millions of students.</p>
+            <div class="flex flex-col md:flex-row justify-center gap-4">
+                <a href="{{ url_for('auth.register_school') }}" class="px-8 py-4 bg-white text-blue-600 font-semibold rounded-full shadow-lg hover:scale-105 transform transition">Register for School</a>
+                <a href="{{ url_for('auth.register_student') }}" class="px-8 py-4 bg-white text-green-600 font-semibold rounded-full shadow-lg hover:scale-105 transform transition">Register as Student</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simple Counter Script -->
+    <script>
+      function animateCounter(el, target, duration) {
+        let start = 0; const startTime = performance.now();
+        function frame(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const value = Math.floor(progress * target);
+          el.textContent = value.toLocaleString();
+          if (progress < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            const el = e.target; const t = parseInt(el.getAttribute('data-target') || '0', 10);
+            animateCounter(el, t, 1500); obs.unobserve(el);
+          }
+        });
+      }, { threshold: 0.5 });
+      ['statSchools','statStudents','statAwards'].forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+    </script>
+    {% endblock %}
+
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-gray-900 text-gray-200 py-12">
+        <div class="container mx-auto text-center px-6">
+            <p class="mb-4">&copy; 2025 EduQuest Olympiad. All rights reserved.</p>
+            <p class="mb-4">Contact: <a href="mailto:info@eduquestolympiad.org" class="text-blue-400 hover:underline">info@eduquestolympiad.org</a></p>
+            <div class="flex justify-center space-x-6">
+                <a href="#" class="hover:text-blue-500 transition"><img src="https://img.icons8.com/color/48/000000/facebook.png" alt="Facebook" class="w-6 h-6 inline"></a>
+                <a href="#" class="hover:text-blue-400 transition"><img src="https://img.icons8.com/color/48/000000/twitter.png" alt="Twitter" class="w-6 h-6 inline"></a>
+                <a href="#" class="hover:text-pink-500 transition"><img src="https://img.icons8.com/color/48/000000/instagram-new.png" alt="Instagram" class="w-6 h-6 inline"></a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

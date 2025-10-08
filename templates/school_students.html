@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">Students - {{ school.name }}</h1>
+        <a href="{{ url_for('school.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200 transition" title="Back to Dashboard">← <span>Back</span></a>
+    </div>
+
+	<form method="get" class="mb-4 flex gap-2">
+		<input class="border p-2 rounded w-full" name="q" value="{{ q or '' }}" placeholder="Search by name">
+		<button class="px-4 py-2 bg-blue-600 text-white rounded" type="submit">Search</button>
+	</form>
+
+	<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+		<div class="bg-white rounded shadow p-4">
+			<h2 class="font-semibold mb-3">Add Student</h2>
+			<form method="post" class="space-y-3">
+				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+				<input class="border p-2 rounded w-full" name="full_name" placeholder="Full name" required>
+				<input class="border p-2 rounded w-full" type="email" name="email" placeholder="Email" required>
+				<input class="border p-2 rounded w-full" name="grade" placeholder="Class/Grade" required>
+				<input class="border p-2 rounded w-full" name="phone" placeholder="Phone (optional)">
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+					<input class="border p-2 rounded w-full" name="city" placeholder="City (optional)">
+					<input class="border p-2 rounded w-full" name="pin" placeholder="PIN (optional)">
+				</div>
+				<button class="px-4 py-2 bg-green-600 text-white rounded" type="submit">Add Student</button>
+			</form>
+		</div>
+
+		<div class="bg-white rounded shadow p-4 overflow-x-auto">
+			<h2 class="font-semibold mb-3">Student List</h2>
+            <table class="w-full text-sm">
+                <tr class="text-left border-b"><th class="py-2">Name</th><th>Email</th><th>Class</th><th>Phone</th><th>City</th><th>PIN</th><th></th></tr>
+				{% for s in students %}
+				<tr class="border-b">
+					<td class="py-2">{{ s.full_name }}</td>
+					<td>{{ s.user.email if s.user else '' }}</td>
+					<td>{{ s.class_name }}</td>
+					<td>{{ s.phone or '' }}</td>
+					<td>{{ s.city or '' }}</td>
+                    <td>{{ s.pin or '' }}</td>
+                    <td class="whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <a href="{{ url_for('school.edit_student', student_id=s.id) }}" class="px-2 py-1 rounded bg-yellow-500 text-white hover:bg-yellow-600 transition">Edit</a>
+                            <form method="post" action="{{ url_for('school.delete_student', student_id=s.id) }}" onsubmit="return confirm('Delete {{ s.full_name }}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <button type="submit" class="px-2 py-1 rounded bg-red-600 text-white hover:bg-red-700 transition">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+				</tr>
+				{% else %}
+                <tr><td colspan="7" class="py-4 text-gray-500">No students found.</td></tr>
+				{% endfor %}
+			</table>
+		</div>
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if exam else 'Create' }} Exam{% endblock %}
+{% block content %}
+<div class="p-6 container mx-auto">
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-bold">{{ 'Edit' if exam else 'Create' }} Exam</h1>
+        <a href="{{ url_for('superadmin.list_exams') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200 transition" title="Back to Exams">
+            <span class="inline-block">←</span>
+            <span>Back</span>
+        </a>
+    </div>
+	<form method="post" class="bg-white rounded shadow p-4 max-w-xl">
+		<label class="block mb-2">Title
+			<input class="border p-2 w-full" name="title" value="{{ exam.title if exam else '' }}" required>
+		</label>
+		<label class="block mb-2">Subject
+			<input class="border p-2 w-full" name="subject" value="{{ exam.subject if exam else '' }}">
+		</label>
+		<label class="block mb-2">Date (YYYY-MM-DDTHH:MM)
+			<input class="border p-2 w-full" name="date" value="{{ exam.date.isoformat() if exam and exam.date else '' }}">
+		</label>
+		<label class="block mb-2">Duration (minutes)
+			<input class="border p-2 w-full" type="number" name="duration_minutes" value="{{ exam.duration_minutes if exam else 60 }}">
+		</label>
+		<label class="block mb-2">Total Marks
+			<input class="border p-2 w-full" type="number" name="total_marks" value="{{ exam.total_marks if exam else 100 }}">
+		</label>
+		<label class="block mb-2">Class / Grade
+			<input class="border p-2 w-full" name="class_name" placeholder="e.g., 6, 7, 8 or Grade-6" value="{{ exam.class_name if exam else '' }}">
+		</label>
+		<label class="block mb-2">Price (INR)
+			<input class="border p-2 w-full" type="number" step="0.01" name="price_inr" value="{{ exam.price_inr if exam else 0 }}">
+		</label>
+		<label class="block mb-4">Active
+			<input type="checkbox" name="active" {% if exam and exam.active %}checked{% endif %}>
+		</label>
+        <button class="px-4 py-2 bg-indigo-600 text-white rounded" type="submit">Save</button>
+	</form>
+
+	{% if exam %}
+	<div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+		<div class="bg-white rounded shadow p-4">
+			<h2 class="font-semibold mb-3">Add MCQ Question</h2>
+			<form method="post" action="{{ url_for('superadmin.add_question', exam_id=exam.id) }}" class="space-y-3">
+				<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+				<input class="border p-2 w-full" name="question_text" placeholder="Question text" required>
+				<div class="grid grid-cols-2 gap-2">
+					<input class="border p-2 w-full" name="option_a" placeholder="Option A" required>
+					<input class="border p-2 w-full" name="option_b" placeholder="Option B" required>
+					<input class="border p-2 w-full" name="option_c" placeholder="Option C" required>
+					<input class="border p-2 w-full" name="option_d" placeholder="Option D" required>
+				</div>
+				<div class="flex items-center gap-3">
+					<label>Correct: <input class="border p-2 w-20 ml-1" name="correct_option" placeholder="A/B/C/D" required></label>
+					<label>Marks: <input class="border p-2 w-24 ml-1" type="number" step="0.5" name="marks" value="1"></label>
+				</div>
+				<button class="px-4 py-2 bg-green-600 text-white rounded" type="submit">Add Question</button>
+			</form>
+		</div>
+
+		<div class="bg-white rounded shadow p-4 overflow-x-auto">
+			<h2 class="font-semibold mb-3">Questions</h2>
+			<table class="w-full text-sm">
+				<tr class="text-left border-b"><th class="py-2">#</th><th>Text</th><th>Correct</th><th>Marks</th><th></th></tr>
+				{% for q in questions %}
+				<tr class="border-b">
+					<td class="py-2">{{ loop.index }}</td>
+					<td class="max-w-xl truncate">{{ q.question_text }}</td>
+					<td>{{ q.correct_option }}</td>
+					<td>{{ q.marks }}</td>
+					<td class="flex gap-2">
+						<a href="{{ url_for('superadmin.edit_question', exam_id=exam.id, question_id=q.id) }}" 
+						   class="text-blue-600 hover:text-blue-800 text-sm px-2 py-1 border border-blue-300 rounded hover:bg-blue-50 transition">
+							Edit
+						</a>
+						<form method="post" action="{{ url_for('superadmin.delete_question', exam_id=exam.id, question_id=q.id) }}" class="inline">
+							<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+							<button class="text-red-600 hover:text-red-800 text-sm px-2 py-1 border border-red-300 rounded hover:bg-red-50 transition" type="submit" 
+									onclick="return confirm('Are you sure you want to delete this question?')">
+								Delete
+							</button>
+						</form>
+					</td>
+				</tr>
+				{% else %}
+				<tr><td colspan="5" class="py-3 text-gray-500">No questions yet.</td></tr>
+				{% endfor %}
+			</table>
+		</div>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}School Results{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">Results - {{ school.name }}</h1>
+        <a href="{{ url_for('school.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200 transition" title="Back to Dashboard">← <span>Back</span></a>
+    </div>
+	<table class="w-full bg-white rounded shadow text-sm">
+		<tr class="text-left border-b"><th class="py-2">Result ID</th><th>Exam</th><th>User</th><th>Score</th><th>Date</th></tr>
+		{% for r in results %}
+		<tr class="border-b">
+			<td class="py-2">{{ r.id }}</td>
+			<td>{{ r.exam.title if r.exam else r.exam_id }}</td>
+			<td>{{ r.user_id }}</td>
+			<td>{{ r.score }}</td>
+			<td>{{ r.created_at }}</td>
+		</tr>
+		{% else %}
+		<tr><td colspan="5" class="py-4 text-gray-500">No results yet.</td></tr>
+		{% endfor %}
+	</table>
+</div>
+{% endblock %}

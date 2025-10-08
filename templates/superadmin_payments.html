@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">Payments</h1>
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('superadmin.export_payments_csv') }}" class="px-4 py-2 bg-green-600 text-white rounded">Download CSV</a>
+      <a href="{{ url_for('superadmin.dashboard') }}" class="px-4 py-2 bg-gray-100 text-gray-800 rounded">← Back</a>
+    </div>
+  </div>
+
+  <div class="bg-white rounded shadow p-4 overflow-x-auto">
+    <table class="w-full text-sm">
+      <tr class="text-left border-b">
+        <th class="py-2">ID</th>
+        <th>Status</th>
+        <th>Amount</th>
+        <th>Date</th>
+        <th>Student</th>
+        <th>Student Email</th>
+        <th>Exam</th>
+      </tr>
+      {% for p, s, e in rows %}
+      <tr class="border-b">
+        <td class="py-2">{{ p.id }}</td>
+        <td>{{ p.status|capitalize }}</td>
+        <td>₹{{ '%.2f'|format(p.amount or 0) }}</td>
+        <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else '' }}</td>
+        <td>{{ s.full_name if s else '-' }}</td>
+        <td>{{ s.user.email if s and s.user else '' }}</td>
+        <td>{{ e.title if e else '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="py-4 text-gray-500">No payments found.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+

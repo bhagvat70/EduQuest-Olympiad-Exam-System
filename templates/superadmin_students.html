@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}All Students{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">All Students</h1>
+    <a href="{{ url_for('superadmin.dashboard') }}" class="px-4 py-2 bg-gray-100 text-gray-800 rounded">← Back</a>
+  </div>
+
+  <div class="bg-white rounded shadow p-4 overflow-x-auto">
+    <table class="w-full text-sm">
+      <tr class="text-left border-b">
+        <th class="py-2">ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Class</th>
+        <th>Phone</th>
+        <th>City</th>
+        <th>PIN</th>
+        <th>Created</th>
+      </tr>
+      {% for s in students %}
+      <tr class="border-b">
+        <td class="py-2">{{ s.id }}</td>
+        <td>{{ s.full_name }}</td>
+        <td>{{ s.user.email if s.user else '' }}</td>
+        <td>{{ s.class_name }}</td>
+        <td>{{ s.phone or '' }}</td>
+        <td>{{ s.city or '' }}</td>
+        <td>{{ s.pin or '' }}</td>
+        <td>{{ s.created_at.strftime('%Y-%m-%d %H:%M') if s.created_at else '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="py-4 text-gray-500">No students found.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+

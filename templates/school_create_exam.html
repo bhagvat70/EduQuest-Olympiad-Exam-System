@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Create Exam{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+	<h1 class="text-2xl font-bold mb-6">Create Exam</h1>
+	<form method="post" class="max-w-lg bg-white rounded shadow p-6 space-y-4">
+		<label class="block">Title
+			<input class="border p-2 rounded w-full" name="title" required>
+		</label>
+		<label class="block">Subject
+			<input class="border p-2 rounded w-full" name="subject">
+		</label>
+		<label class="block">Start Time (YYYY-MM-DDTHH:MM)
+			<input class="border p-2 rounded w-full" name="start_time" placeholder="2025-10-01T10:00">
+		</label>
+		<label class="block">Duration (minutes)
+			<input class="border p-2 rounded w-full" type="number" name="duration" value="60">
+		</label>
+		<label class="block">Total Marks
+			<input class="border p-2 rounded w-full" type="number" name="total_questions" value="100">
+		</label>
+		<label class="block">Exam Price (INR)
+			<input class="border p-2 rounded w-full" type="number" step="0.01" name="price_inr" value="0">
+		</label>
+		<label class="inline-flex items-center gap-2">
+			<input type="checkbox" name="active" checked>
+			<span>Active</span>
+		</label>
+		<button class="px-4 py-2 bg-indigo-600 text-white rounded" type="submit">Create</button>
+	</form>
+</div>
+{% endblock %}

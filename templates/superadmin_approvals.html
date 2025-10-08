@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approvals - Super Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('superadmin.dashboard') }}">EduQuest Super Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('superadmin.dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('superadmin.approvals') }}">Approvals</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('superadmin.schools') }}">Schools</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('superadmin.students') }}">Students</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('payment.resources') }}">Resources</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.manage_resources') }}">Manage Resources</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('superadmin.payments') }}">Payments</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.logout') }}">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'warning' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h2">Approvals Management</h1>
+                        <p class="text-muted">Review and approve pending requests</p>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('superadmin.dashboard') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs" id="approvalTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="general-admin-tab" data-bs-toggle="tab" data-bs-target="#general-admin" type="button" role="tab">
+                    General Admin Requests ({{ pending_general_admins|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="school-tab" data-bs-toggle="tab" data-bs-target="#school" type="button" role="tab">
+                    School Requests ({{ pending_schools|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="exam-tab" data-bs-toggle="tab" data-bs-target="#exam" type="button" role="tab">
+                    Exam Requests ({{ pending_exams|length }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="manage-exams-tab" data-bs-toggle="tab" data-bs-target="#manage-exams" type="button" role="tab">
+                    Manage Exams
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="approvalTabsContent">
+            <!-- General Admin Requests -->
+            <div class="tab-pane fade show active" id="general-admin" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        {% if pending_general_admins %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Full Name</th>
+                                            <th>Organization</th>
+                                            <th>Registered</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for user in pending_general_admins %}
+                                        <tr>
+                                            <td>{{ user.username }}</td>
+                                            <td>{{ user.email }}</td>
+                                            <td>{{ user.general_admin_profile.full_name if user.general_admin_profile else 'N/A' }}</td>
+                                            <td>{{ user.general_admin_profile.organization if user.general_admin_profile else 'N/A' }}</td>
+                                            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>
+                                                <form method="POST" action="{{ url_for('superadmin.approve_general_admin', user_id=user.id) }}" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                                </form>
+                                                <form method="POST" action="{{ url_for('superadmin.reject_general_admin', user_id=user.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to reject this request?')">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No pending General Admin requests.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- School Requests -->
+            <div class="tab-pane fade" id="school" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        {% if pending_schools %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>School Name</th>
+                                            <th>Email</th>
+                                            <th>Address</th>
+                                            <th>Principal</th>
+                                            <th>Registered</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for user in pending_schools %}
+                                        <tr>
+                                            <td>{{ user.username }}</td>
+                                            <td>{{ user.email }}</td>
+                                            <td>{{ user.school_profile.address if user.school_profile else 'N/A' }}</td>
+                                            <td>{{ user.school_profile.principal_name if user.school_profile else 'N/A' }}</td>
+                                            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>
+                                                <form method="POST" action="{{ url_for('superadmin.approve_school', user_id=user.id) }}" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                                </form>
+                                                <form method="POST" action="{{ url_for('superadmin.reject_school', user_id=user.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to reject this request?')">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No pending School requests.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Requests -->
+            <div class="tab-pane fade" id="exam" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        {% if pending_exams %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Subject</th>
+                                            <th>Duration</th>
+                                            <th>Marks</th>
+                                            <th>Created By</th>
+                                            <th>Created</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for exam in pending_exams %}
+                                        <tr>
+                                            <td>{{ exam.title }}</td>
+                                            <td>{{ exam.subject or 'N/A' }}</td>
+                                            <td>{{ exam.duration_minutes }} mins</td>
+                                            <td>{{ exam.total_marks }}</td>
+                                            <td>{{ exam.created_by_admin.full_name if exam.created_by_admin else 'N/A' }}</td>
+                                            <td>{{ exam.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>
+                                                <form method="POST" action="{{ url_for('superadmin.approve_exam', exam_id=exam.id) }}" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                    <button type="submit" class="btn btn-success btn-sm">Approve & Activate</button>
+                                                </form>
+                                                <form method="POST" action="{{ url_for('superadmin.reject_exam', exam_id=exam.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to reject this exam?')">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No pending Exam requests.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Exams -->
+            <div class="tab-pane fade" id="manage-exams" role="tabpanel">
+                <div class="card mt-3">
+                    <div class="card-body">
+                        {% if approved_exams %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Title</th>
+                                            <th>Subject</th>
+                                            <th>Class</th>
+                                            <th>Duration</th>
+                                            <th>Marks</th>
+                                            <th>Price</th>
+                                            <th>Status</th>
+                                            <th>Created By</th>
+                                            <th>Created</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for exam in approved_exams %}
+                                        <tr>
+                                            <td>{{ exam.id }}</td>
+                                            <td>{{ exam.title }}</td>
+                                            <td>{{ exam.subject or 'N/A' }}</td>
+                                            <td>{{ exam.class_name or 'N/A' }}</td>
+                                            <td>{{ exam.duration_minutes }} mins</td>
+                                            <td>{{ exam.total_marks }}</td>
+                                            <td>₹{{ exam.price_inr }}</td>
+                                            <td>
+                                                {% if exam.active %}
+                                                    <span class="badge bg-success">Active</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Inactive</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ exam.created_by_admin.full_name if exam.created_by_admin else 'N/A' }}</td>
+                                            <td>{{ exam.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    {% if exam.active %}
+                                                        <form method="POST" action="{{ url_for('superadmin.deactivate_exam', exam_id=exam.id) }}" class="d-inline">
+                                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                            <button type="submit" class="btn btn-warning btn-sm">Deactivate</button>
+                                                        </form>
+                                                    {% else %}
+                                                        <form method="POST" action="{{ url_for('superadmin.activate_exam', exam_id=exam.id) }}" class="d-inline">
+                                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                            <button type="submit" class="btn btn-success btn-sm">Activate</button>
+                                                        </form>
+                                                    {% endif %}
+                                                    <form method="POST" action="{{ url_for('superadmin.delete_exam', exam_id=exam.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this exam? This action cannot be undone.')">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No approved exams found.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

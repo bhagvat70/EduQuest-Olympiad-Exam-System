@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<section class="min-h-screen bg-gray-100 py-12">
+  <div class="max-w-3xl mx-auto bg-white p-10 rounded-2xl shadow border border-gray-200">
+    <div class="text-center border-4 border-yellow-500 rounded-xl p-8">
+      <h1 class="text-3xl font-extrabold text-gray-800 mb-2">EduQuest Olympiad</h1>
+      <p class="text-gray-600">Certificate of Achievement</p>
+
+      <div class="my-8">
+        <p class="text-gray-500">This is to certify that</p>
+        <p class="text-3xl font-bold text-gray-900 mt-2">{{ certificate_name }}</p>
+        <p class="text-gray-500 mt-2">has successfully completed the</p>
+        <p class="text-xl font-semibold text-gray-800">{{ exam.title }}</p>
+        <p class="text-gray-500 mt-2">with a score of <span class="font-semibold">{{ attempt.score }}</span> out of <span class="font-semibold">{{ exam.total_marks or 0 }}</span>.</p>
+      </div>
+
+      <div class="flex justify-start items-center mt-10">
+        <div class="text-left">
+          <p class="text-sm text-gray-500">Date</p>
+          <p class="font-medium">{{ attempt.submitted_at.strftime('%Y-%m-%d') if attempt.submitted_at else '' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-8">
+      <button onclick="window.print()" class="px-6 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition">Print / Save as PDF</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

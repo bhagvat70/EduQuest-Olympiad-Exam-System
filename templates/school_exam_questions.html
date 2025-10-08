@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Manage Questions - {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-2xl font-bold">Manage Questions</h1>
+      <p class="text-gray-600">Exam: <span class="font-medium">{{ exam.title }}</span></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('school.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200 transition" title="Back to Dashboard">← <span>Back</span></a>
+      <form method="POST" action="{{ url_for('school.toggle_exam_active', exam_id=exam.id, ref='questions') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <button type="submit" class="px-4 py-2 rounded text-white {{ 'bg-green-600 hover:bg-green-700' if not exam.active else 'bg-yellow-600 hover:bg-yellow-700' }}">
+          {{ 'Activate Exam' if not exam.active else 'Deactivate Exam' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Questions List -->
+    <div class="bg-white rounded shadow p-4 overflow-x-auto">
+      <h2 class="font-semibold mb-3">Questions</h2>
+      <table class="w-full text-sm">
+        <tr class="text-left border-b">
+          <th class="py-2">#</th>
+          <th>Question</th>
+          <th>Correct</th>
+          <th>Marks</th>
+        </tr>
+        {% for q in questions %}
+        <tr class="border-b">
+          <td class="py-2">{{ q.id }}</td>
+          <td class="max-w-md">{{ q.question_text }}</td>
+          <td>{{ q.correct_option or '-' }}</td>
+          <td>
+            <div class="flex items-center gap-3">
+              <span>{{ q.marks }}</span>
+              <form method="POST" action="{{ url_for('school.delete_exam_question', exam_id=exam.id, question_id=q.id) }}" onsubmit="return confirm('Delete this question?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="text-red-600 hover:underline">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="py-3 text-gray-500">No questions added yet.</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <!-- Add Question Form -->
+    <div class="bg-white rounded shadow p-4">
+      <h2 class="font-semibold mb-3">Add New Question</h2>
+      <form method="POST" class="space-y-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <label class="block">
+          <span class="text-sm">Question Text</span>
+          <textarea name="question_text" class="w-full border rounded p-2" rows="4" required></textarea>
+        </label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="block"><span class="text-sm">Option A</span><input name="option_a" class="w-full border rounded p-2"></label>
+          <label class="block"><span class="text-sm">Option B</span><input name="option_b" class="w-full border rounded p-2"></label>
+          <label class="block"><span class="text-sm">Option C</span><input name="option_c" class="w-full border rounded p-2"></label>
+          <label class="block"><span class="text-sm">Option D</span><input name="option_d" class="w-full border rounded p-2"></label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="block"><span class="text-sm">Correct Option (A/B/C/D)</span><input name="correct_option" class="w-full border rounded p-2" maxlength="1" placeholder="A"></label>
+          <label class="block"><span class="text-sm">Marks</span><input name="marks" type="number" step="0.5" class="w-full border rounded p-2" value="1"></label>
+        </div>
+        <button class="px-4 py-2 bg-indigo-600 text-white rounded" type="submit">Add Question</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Manage Resources{% endblock %}
+{% block content %}
+<section class="bg-gray-50 py-12">
+  <div class="container mx-auto px-6">
+    <div class="d-flex justify-content-between align-items-center mb-6">
+      <h1 class="text-2xl font-bold mb-0">Manage Resources</h1>
+      <a href="{{ url_for('superadmin.dashboard') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl shadow p-6">
+        <h2 class="font-semibold mb-3">Add Resource</h2>
+        <form method="POST" class="space-y-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <input class="border p-2 rounded w-full" name="title" placeholder="Title" required>
+          <textarea class="border p-2 rounded w-full" name="description" placeholder="Description"></textarea>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input class="border p-2 rounded w-full" name="price_inr" type="number" placeholder="Price INR" value="0">
+            <input class="border p-2 rounded w-full" name="image_url" placeholder="Image URL">
+            <input class="border p-2 rounded w-full" name="buy_url" placeholder="Buy URL">
+          </div>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" name="active" checked><span>Active</span></label>
+          <button class="px-4 py-2 bg-indigo-600 text-white rounded" type="submit">Save</button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-6 overflow-x-auto">
+        <h2 class="font-semibold mb-3">Resources</h2>
+        <table class="w-full text-sm">
+          <tr class="text-left border-b"><th class="py-2">#</th><th>Title</th><th>Price</th><th>Status</th><th>Actions</th></tr>
+          {% for r in items %}
+          <tr class="border-b">
+            <td class="py-2">{{ r.id }}</td>
+            <td>{{ r.title }}</td>
+            <td>₹{{ r.price_inr }}</td>
+            <td>{{ 'Active' if r.active else 'Inactive' }}</td>
+            <td class="space-x-2">
+              <form method="POST" action="{{ url_for('admin.toggle_resource', res_id=r.id) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button class="text-indigo-600 hover:underline" type="submit">Toggle</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.delete_resource', res_id=r.id) }}" class="inline" onsubmit="return confirm('Delete this item?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button class="text-red-600 hover:underline" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="py-4 text-gray-500">No resources yet.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

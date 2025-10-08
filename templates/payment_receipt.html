@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Payment Receipt{% endblock %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+  <div class="bg-white rounded shadow p-6 max-w-xl">
+    <h1 class="text-2xl font-bold mb-4">Payment Receipt</h1>
+    <p><span class="font-semibold">Receipt ID:</span> #{{ payment.id }}</p>
+    <p><span class="font-semibold">Status:</span> {{ payment.status|capitalize }}</p>
+    <p><span class="font-semibold">Paid Amount:</span> ₹{{ '%.2f'|format(payment.amount or 0) }}</p>
+    <p><span class="font-semibold">Student:</span> {{ student.full_name if student else '-' }}</p>
+    <p><span class="font-semibold">Exam:</span> {{ exam.title if exam else '-' }}</p>
+    <p class="mb-4"><span class="font-semibold">Date:</span> {{ payment.created_at.strftime('%Y-%m-%d %H:%M') if payment.created_at else '' }}</p>
+
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('student.start_exam', exam_id=exam.id) }}" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Start Exam</a>
+      <a href="{{ url_for('student.dashboard') }}" class="px-4 py-2 bg-gray-100 text-gray-800 rounded">Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
